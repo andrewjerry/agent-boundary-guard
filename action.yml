@@ -36,6 +36,6 @@ runs:
         fi
         if [[ -n "$INPUT_PATHS" ]]; then
           read -r -a target_paths <<< "$INPUT_PATHS"
-          args+=("${target_paths[@]}")
+          args+=(-- "${target_paths[@]}")
         fi
         uvx --from "$GITHUB_ACTION_PATH" agent-boundary-guard "${args[@]}"

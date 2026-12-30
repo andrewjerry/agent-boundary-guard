@@ -1,11 +1,11 @@
 # agent-boundary-guard
 
 [![CI](https://github.com/andrewjerry/agent-boundary-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/agent-boundary-guard/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/agent-boundary-guard?include_prereleases)](https://github.com/andrewjerry/agent-boundary-guard/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/andrewjerry/agent-boundary-guard)](https://github.com/andrewjerry/agent-boundary-guard/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-Zero-dependency Python AST guardrail that enforces declarative import boundaries for AI coding agents via a library API, CLI, Claude Code `PostToolUse` hook, and GitHub Action.
+AST-based Python import boundary checker for AI coding agents. Ships a library API, CLI, Claude Code `PostToolUse` hook, and composite GitHub Action with zero runtime dependencies.
 
 ## Quickstart
 
@@ -15,6 +15,7 @@ pip install agent-boundary-guard
 
 ```python
 from pathlib import Path
+
 from agent_boundary_guard import BoundaryConfig, BoundaryRule, check_source
 
 config = BoundaryConfig(
@@ -39,7 +40,11 @@ config = BoundaryConfig(
     ),
 )
 
-bad = 'from .. import billing\nimport importlib; importlib.import_module("app.billing.stripe")\nimport stripe\n'
+bad = (
+    "from .. import billing\n"
+    'import importlib; importlib.import_module("app.billing.stripe")\n'
+    "import stripe\n"
+)
 for v in check_source(bad, "src/app/research/agent.py", config):
     print(f"[{v.rule}] {v.file}:{v.line} ({v.statement}) -> {v.reason}")
 ```
@@ -71,27 +76,22 @@ GitHub Action usage:
     config: .boundaries.toml
 ```
 
-## Scope & Non-Goals
+## Scope
 
-**Does**
-- Parses Python files with stdlib `ast` to enforce declarative `forbid` and `allow_only` import rules from `.boundaries.toml` or `[tool.boundary-guard]`.
-- Resolves absolute imports (`import a.b`, `from a import b`), relative parent imports (`from .. import b`, `from ..b.c import d`), and optional literal dynamic imports (`importlib.import_module("...")`, `__import__("...")`).
-- Exposes a Python API, CLI (`check`), Claude Code `PostToolUse` hook (`hook`), and composite GitHub Action with zero runtime dependencies.
+Parses Python files with stdlib `ast` to enforce declarative `forbid` and `allow_only` import rules from `.boundaries.toml` or `[tool.boundary-guard]`. Resolves absolute imports (`import a.b`, `from a import b`), relative parent imports (`from .. import b`, `from ..b.c import d`), and optional literal dynamic imports (`importlib.import_module("...")`, `__import__("...")`).
 
-**Does not**
-- Evaluate non-literal dynamic import expressions, string concatenation, `eval`/`exec`, or runtime monkeypatching.
-- Inspect non-Python languages or cross-process boundaries (HTTP, RPC, subprocesses, filesystem access).
-- Replace type checkers, general linters, or OS-level sandboxing.
+Non-literal dynamic imports, string concatenation, `eval`/`exec`, runtime monkeypatching, non-Python languages, cross-process boundaries (HTTP, RPC, subprocesses, filesystem), and OS-level sandboxing are out of scope.
 
 ## Design Notes
 
-- **Full AST resolution:** All import checks use `ast.parse()` rather than regex line scanning, eliminating false positives from docstrings, comments, and string literals while catching aliased and subpackage-as-name forms (`from pkg import restricted as r`).
-- **Relative-escape clamping:** When a relative import climbs past the configured `package_roots` / `source_root`, the prefix clamps to empty so adversarial imports like `from ....billing import charge` still match top-level target rules.
-- **Fail-open editor hook, fail-closed CI:** Hook mode exits `0` on malformed stdin, non-Python files, and incomplete syntax while agents edit; CI mode supports `--strict-syntax` to turn parse errors into violations.
+- **Full AST resolution:** Uses `ast.parse()` rather than regex line scanning, avoiding false positives in docstrings, comments, and strings while catching aliased and subpackage-as-name imports (`from pkg import restricted as r`).
+- **Relative-escape clamping:** When a relative import climbs past `package_roots` / `source_root`, the prefix clamps to empty so adversarial imports like `from ....billing import charge` still match top-level rules.
+- **Fail-open editor hook, fail-closed CI:** Hook mode exits `0` on malformed stdin, non-Python files, and incomplete syntax while agents edit. CI mode supports `--strict-syntax` to turn parse errors into violations.
+- **Option-boundary safety:** `action.yml` inserts `--` before positional target paths passed to `agent-boundary-guard check`.
 
 ## Status
 
-Active v0.x — APIs may shift before v1.0.
+Pre-1.0 (`v0.x`). APIs may change before `v1.0`.
 
 ## License
 
