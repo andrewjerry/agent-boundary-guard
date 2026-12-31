@@ -1,7 +1,7 @@
 # agent-boundary-guard
 
 [![CI](https://github.com/andrewjerry/agent-boundary-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/agent-boundary-guard/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/agent-boundary-guard)](https://github.com/andrewjerry/agent-boundary-guard/releases)
+[![PyPI](https://img.shields.io/pypi/v/agent-boundary-guard)](https://pypi.org/project/agent-boundary-guard/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
@@ -88,6 +88,10 @@ Non-literal dynamic imports, string concatenation, `eval`/`exec`, runtime monkey
 - **Relative-escape clamping:** When a relative import climbs past `package_roots` / `source_root`, the prefix clamps to empty so adversarial imports like `from ....billing import charge` still match top-level rules.
 - **Fail-open editor hook, fail-closed CI:** Hook mode exits `0` on malformed stdin, non-Python files, and incomplete syntax while agents edit. CI mode supports `--strict-syntax` to turn parse errors into violations.
 - **Option-boundary safety:** `action.yml` inserts `--` before positional target paths passed to `agent-boundary-guard check`.
+
+## Related
+
+- [`audit-gated-holdout`](https://github.com/andrewjerry/audit-gated-holdout): uses AST import checks to keep evaluation gates separated from holdout vault modules.
 
 ## Status
 
