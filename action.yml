@@ -1,5 +1,9 @@
 name: agent-boundary-guard
 description: Enforce AST-based Python import boundary rules in CI
+author: Andrew Jerry
+branding:
+  icon: lock
+  color: blue
 inputs:
   config:
     description: Path to .boundaries.toml or pyproject.toml

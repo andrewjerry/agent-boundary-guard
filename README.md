@@ -68,10 +68,10 @@ agent-boundary-guard check --config .boundaries.toml --format json
 agent-boundary-guard hook --config .boundaries.toml
 ```
 
-GitHub Action usage:
+GitHub Action usage (pin a 40-char commit SHA in production):
 
 ```yaml
-- uses: andrewjerry/agent-boundary-guard@main
+- uses: andrewjerry/agent-boundary-guard@v0
   with:
     config: .boundaries.toml
 ```

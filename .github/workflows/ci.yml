@@ -24,7 +24,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Sync dependencies
-        run: uv sync --locked
+        run: uv sync --frozen
 
       - name: Lint with ruff
         run: uv run ruff check .
@@ -43,6 +43,38 @@ jobs:
 
       - name: Build package
         run: uv build
+
+  test-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create smoke test fixture
+        run: |
+          fixture_dir="${RUNNER_TEMP}/action-smoke"
+          mkdir -p "${fixture_dir}/src/app"
+          cat <<'EOF' > "${fixture_dir}/src/app/ok.py"
+          import pathlib
+          EOF
+          cat <<'EOF' > "${fixture_dir}/.boundaries.toml"
+          source_root = "src"
+
+          [[rules]]
+          name = "no-stripe"
+          kind = "forbid"
+          from_globs = ["app/**"]
+          targets = ["stripe"]
+          reason = "Smoke test rule"
+          EOF
+
+      - name: Test composite action
+        uses: ./
+        with:
+          config: ${{ runner.temp }}/action-smoke/.boundaries.toml
+          paths: ${{ runner.temp }}/action-smoke/src/app/ok.py
+          format: json
+          strict-syntax: "true"
 
   secret-scan:
     runs-on: ubuntu-latest
